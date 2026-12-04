@@ -82,9 +82,7 @@ def clean_ratings(chunk_size: int = 500_000) -> None:
     print(f"\nTotal rating bersih: {total_rows:,}")
     print(f"File disimpan di: {output_path}")
 
-# ============================================================
-# MAIN PROGRAM
-# ============================================================
+
 
 if __name__ == "__main__":
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)

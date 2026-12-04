@@ -1,0 +1,3 @@
+<CodeBlock language="text" editable> 
+    pandas jupyter ipykernel 
+</CodeBlock>

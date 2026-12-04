@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Project\\Cinestream\\.archify\\erd-cinestream-dwh-20261107-120000\\candidate.json",
+    "sha256": "30af8ef558d8c39636978acd50caae7515abe9ea1faebc4e28802444ecb2f9f0",
+    "bytes": 5650
+  },
+  "artifact": {
+    "path": "D:\\Project\\Cinestream\\.archify\\erd-cinestream-dwh-20261107-120000\\cinestream-dwh.html",
+    "sha256": "4cb990644403fa316141c77ccf355493ef06e25ce23d46aa5827965e851bc001",
+    "bytes": 851256
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Project\\Cinestream\\.archify\\erd-cinestream-dwh-20261107-120000\\cinestream-dwh.finalize.json",
+    "summaryReceipt": "D:\\Project\\Cinestream\\.archify\\erd-cinestream-dwh-20261107-120000\\cinestream-dwh.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Project\\Cinestream\\.archify\\erd-cinestream-dwh-20261107-120000\\cinestream-dwh.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-07T01:02:40.498Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8224,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

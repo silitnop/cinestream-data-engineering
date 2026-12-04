@@ -261,7 +261,7 @@ Cinestream/
 * [x] Rating dataset explored
 * [x] Initial data quality checks performed
 * [x] Python inspection script created
-* [ ] PostgreSQL schema and loading process
+* [x] PostgreSQL schema and loading process
 * [ ] Data warehouse modeling
 * [ ] Airflow orchestration
 * [ ] Dashboard development

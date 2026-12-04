@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Cinestream Data Warehouse — Star Schema (MovieLens)",
+    "output": ".archify/erd-cinestream-dwh-20261107-120000/cinestream-dwh.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "pk": { "label": "Primary Key (PK)" },
+        "fk": { "label": "Foreign Key (FK)" },
+        "uk": { "label": "Unique Key (NK/UK)" },
+        "one": { "label": "Satu (1)" },
+        "many": { "label": "Banyak (N)" }
+      }
+    },
+    "views": [
+      {
+        "id": "overview",
+        "label": "Star schema",
+        "focus": ["dim_movies", "dim_users", "dim_time", "fact_ratings"],
+        "note": "fact_ratings sebagai tabel fakta terhubung ke tiga dimensi."
+      },
+      {
+        "id": "keys",
+        "label": "Kunci & relasi",
+        "focus": ["fact_ratings", "dim_movies", "dim_users"],
+        "note": "Setiap FK di fact_ratings menunjuk ke surrogate key dimensi."
+      }
+    ]
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 90,
+    "gapY": 40
+  },
+  "entities": [
+    {
+      "id": "dim_movies",
+      "label": "dim_movies",
+      "sublabel": "Dimensi film",
+      "tag": "dimensions",
+      "row": 0,
+      "col": 0,
+      "width": 460,
+      "attributes": [
+        { "name": "movie_key", "type": "INT｜Surrogate key", "key": "pk" },
+        { "name": "movie_id", "type": "INT｜Natural key MovieLens (movieId)", "key": "uk" },
+        { "name": "title", "type": "VARCHAR(255)｜Judul + tahun rilis" },
+        { "name": "genres", "type": "VARCHAR(255)｜Daftar genre (pipe-separated/denormalized)" },
+        { "name": "primary_genre", "type": "VARCHAR(64)｜Genre utama turunan (opsional)" }
+      ]
+    },
+    {
+      "id": "dim_users",
+      "label": "dim_users",
+      "sublabel": "Dimensi pengguna",
+      "tag": "dimensions",
+      "row": 1,
+      "col": 0,
+      "width": 470,
+      "attributes": [
+        { "name": "user_key", "type": "INT｜Surrogate key", "key": "pk" },
+        { "name": "user_id", "type": "INT｜Natural key MovieLens (userId, anonim)", "key": "uk" },
+        { "name": "first_rating_date", "type": "DATE｜Turunan dari aktivitas rating (opsional)" },
+        { "name": "last_rating_date", "type": "DATE｜Turunan dari aktivitas rating (opsional)" }
+      ]
+    },
+    {
+      "id": "dim_time",
+      "label": "dim_time",
+      "sublabel": "Dimensi waktu",
+      "tag": "dimensions",
+      "row": 2,
+      "col": 0,
+      "width": 380,
+      "attributes": [
+        { "name": "time_key", "type": "INT｜Surrogate key (YYYYMMDD)", "key": "pk" },
+        { "name": "full_date", "type": "DATE｜Tanggal kalender (UTC)" },
+        { "name": "year", "type": "SMALLINT｜Tahun" },
+        { "name": "quarter", "type": "SMALLINT｜Kuartal (1-4)" },
+        { "name": "month", "type": "SMALLINT｜Bulan (1-12)" },
+        { "name": "day", "type": "SMALLINT｜Hari (1-31)" },
+        { "name": "day_of_week", "type": "SMALLINT｜Hari dalam minggu" },
+        { "name": "is_weekend", "type": "BOOLEAN｜Penanda akhir pekan" }
+      ]
+    },
+    {
+      "id": "fact_ratings",
+      "label": "fact_ratings",
+      "sublabel": "Fakta rating",
+      "tag": "facts",
+      "row": 1,
+      "col": 1,
+      "width": 490,
+      "attributes": [
+        { "name": "rating_key", "type": "BIGINT｜Surrogate key fakta", "key": "pk" },
+        { "name": "movie_key", "type": "INT｜FK ke dim_movies", "key": "fk", "references": "dim_movies.movie_key" },
+        { "name": "user_key", "type": "INT｜FK ke dim_users", "key": "fk", "references": "dim_users.user_key" },
+        { "name": "time_key", "type": "INT｜FK ke dim_time", "key": "fk", "references": "dim_time.time_key" },
+        { "name": "rating", "type": "NUMERIC(2,1)｜Nilai rating 0.5-5.0" },
+        { "name": "rating_timestamp", "type": "TIMESTAMPTZ｜Waktu rating (degenerate/detail, UTC)" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "fact_movie",
+      "from": "fact_ratings",
+      "to": "dim_movies",
+      "label": "dinilai untuk",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "fact_user",
+      "from": "fact_ratings",
+      "to": "dim_users",
+      "label": "diberikan oleh",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "fact_time",
+      "from": "fact_ratings",
+      "to": "dim_time",
+      "label": "terjadi pada",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Primary Key (PK)",
+      "items": [
+        "Setiap tabel memiliki surrogate PK: movie_key, user_key, time_key, rating_key.",
+        "PK unik mengidentifikasi satu baris dan menjadi target referensi relasi."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Foreign Key (FK) & Relasi",
+      "items": [
+        "fact_ratings.movie_key → dim_movies.movie_key (N:1).",
+        "fact_ratings.user_key → dim_users.user_key (N:1).",
+        "fact_ratings.time_key → dim_time.time_key (N:1).",
+        "Banyak baris fakta dapat menunjuk ke satu baris dimensi (many-to-one)."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Sumber & catatan desain",
+      "items": [
+        "Grain faktual: satu rating oleh satu user untuk satu movie pada waktu tertentu (sejalan dengan MovieLens ratings.csv).",
+        "Kolom natural key (movie_id, user_id) dipertahankan sebagai UK untuk traceability.",
+        "Desain star schema ini adalah model data warehouse yang diusulkan; implementasi loader saat ini di repo memuat tabel movies/movie_genres/ratings (belum dim/fact)."
+      ]
+    }
+  ]
+}

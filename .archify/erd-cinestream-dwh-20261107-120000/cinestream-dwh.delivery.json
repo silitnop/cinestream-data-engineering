@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f28e9313-9fea-4cbc-a835-e8034b8338d5",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "D:\\Project\\Cinestream\\.archify\\erd-cinestream-dwh-20261107-120000\\candidate.json",
+  "output": "D:\\Project\\Cinestream\\.archify\\erd-cinestream-dwh-20261107-120000\\cinestream-dwh.html",
+  "specification": {
+    "sha256": "30af8ef558d8c39636978acd50caae7515abe9ea1faebc4e28802444ecb2f9f0",
+    "bytes": 5650
+  },
+  "artifact": {
+    "sha256": "4cb990644403fa316141c77ccf355493ef06e25ce23d46aa5827965e851bc001",
+    "bytes": 851256
+  }
+}
