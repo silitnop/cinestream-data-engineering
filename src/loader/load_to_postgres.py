@@ -48,14 +48,15 @@ def validate_files():
 def main():
     validate_files()
 
-    print("Menghubungkan ke PostgreSQL...")
+    print("[load] start")
+    print("[load] connecting to PostgreSQL...")
 
     # Semua perubahan database berada dalam satu transaksi.
     # Jika terjadi error sebelum commit, perubahan akan di-rollback.
     with psycopg.connect(**DB_CONFIG) as conn:
         with conn.cursor() as cur:
 
-            print("Mengosongkan tabel target...")
+            print("[load] truncating target tables...")
             cur.execute("""
                 TRUNCATE TABLE
                     ratings,
@@ -71,7 +72,7 @@ def main():
             # ------------------------------------------------
             # LOAD STAGING MOVIES
             # ------------------------------------------------
-            print("Memuat movies_clean.csv...")
+            print(f"[load] loading staging movies: {MOVIES_FILE.name}")
 
             with MOVIES_FILE.open(
                 "r", encoding="utf-8", newline=""
@@ -86,7 +87,7 @@ def main():
             # ------------------------------------------------
             # TRANSFORM MOVIES
             # ------------------------------------------------
-            print("Membentuk tabel movies...")
+            print("[load] building movies table...")
 
             cur.execute("""
                 INSERT INTO movies (movie_id, title)
@@ -95,7 +96,7 @@ def main():
                 GROUP BY movieId
             """)
 
-            print("Membentuk tabel movie_genres...")
+            print("[load] building movie_genres table...")
 
             cur.execute("""
                 INSERT INTO movie_genres (movie_id, genre)
@@ -107,12 +108,12 @@ def main():
             # ------------------------------------------------
             # LOAD RATINGS
             # ------------------------------------------------
-            print("Menonaktifkan index ratings untuk bulk load...")
+            print("[load] dropping ratings indexes for bulk load...")
             cur.execute("DROP INDEX IF EXISTS public.idx_ratings_movie_id")
             cur.execute("DROP INDEX IF EXISTS public.idx_ratings_timestamp")
             cur.execute("DROP INDEX IF EXISTS public.idx_ratings_user_id")
 
-            print("Memuat ratings_clean.csv...")
+            print(f"[load] loading ratings: {RATINGS_FILE.name}")
 
             with RATINGS_FILE.open("rb") as file:
                 header_line = file.readline()
@@ -135,7 +136,7 @@ def main():
                     while chunk := file.read(1024 * 1024):
                         copy.write(chunk)
 
-            print("Membuat ulang index ratings...")
+            print("[load] recreating ratings indexes...")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_ratings_movie_id
                 ON public.ratings USING btree (movie_id)
@@ -152,7 +153,7 @@ def main():
             # ------------------------------------------------
             # VALIDATION
             # ------------------------------------------------
-            print("Memvalidasi hasil load...")
+            print("[load] validating load...")
 
             cur.execute("SELECT COUNT(*) FROM movies")
             row = cur.fetchone()
@@ -197,20 +198,18 @@ def main():
             cur.execute("ANALYZE movies")
             cur.execute("ANALYZE movie_genres")
 
-            print("\n=== VALIDASI BERHASIL ===")
-            print(f"Movies       : {movie_count:,}")
-            print(f"Movie genres : {genre_count:,}")
-            print(f"Ratings      : {rating_count:,}")
-            print(f"Orphan ratings: {orphan_ratings:,}")
+            print("[load] validation OK")
+            print(f"[load] movies={movie_count:,} movie_genres={genre_count:,} ratings={rating_count:,} orphan_ratings={orphan_ratings:,}")
 
         # Keluar dari blok koneksi akan commit jika tidak ada error.
-    print("\nTransaksi berhasil di-commit.")
+    print("[load] commit OK")
+    print("[load] done")
     
 def check_database():
     """Memeriksa koneksi dan jumlah data tanpa mengubah database."""
     validate_files()
 
-    print("Memeriksa koneksi PostgreSQL...")
+    print("[check] connecting to PostgreSQL...")
 
     with psycopg.connect(**DB_CONFIG) as conn:
         with conn.cursor() as cur:
@@ -225,14 +224,10 @@ def check_database():
             row = cur.fetchone()
             movies, genres, ratings, staging = row if row else (0, 0, 0, 0)
 
-    print("\n=== CHECK BERHASIL ===")
-    print(f"File movies tersedia : {MOVIES_FILE.is_file()}")
-    print(f"File ratings tersedia: {RATINGS_FILE.is_file()}")
-    print(f"Movies               : {movies:,}")
-    print(f"Movie genres         : {genres:,}")
-    print(f"Ratings              : {ratings:,}")
-    print(f"Staging movies       : {staging:,}")
-    print("Database tidak diubah.")
+    print("[check] OK")
+    print(f"[check] files movies={MOVIES_FILE.is_file()} ratings={RATINGS_FILE.is_file()}")
+    print(f"[check] movies={movies:,} movie_genres={genres:,} ratings={ratings:,} staging_movies={staging:,}")
+    print("[check] database not modified")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(

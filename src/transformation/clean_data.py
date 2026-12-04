@@ -29,13 +29,12 @@ def clean_movies() -> pd.DataFrame:
 
 
 def validate_movies(movies: pd.DataFrame) -> None:
-    print("\n=== VALIDASI MOVIES CLEAN ===")
-    print(f"Total baris       : {len(movies):,}")
-    print(f"Total movie unik  : {movies['movieId'].nunique():,}")
-    print(f"Genre kosong      : {movies['genres'].isna().sum():,}")
-    print(f"Duplikat baris    : {movies.duplicated().sum():,}")
-
-    print("\nContoh hasil:")
+    print("[clean] movies validation")
+    print(f"[clean] movies rows={len(movies):,}")
+    print(f"[clean] movies unique_movie_id={movies['movieId'].nunique():,}")
+    print(f"[clean] movies missing_genres={movies['genres'].isna().sum():,}")
+    print(f"[clean] movies duplicate_rows={movies.duplicated().sum():,}")
+    print("[clean] movies sample:")
     print(movies.head(10).to_string(index=False))
 
 
@@ -77,14 +76,15 @@ def clean_ratings(chunk_size: int = 500_000) -> None:
         )
 
         total_rows += len(chunk)
-        print(f"Rating berhasil diproses: {total_rows:,}")
+        print(f"[clean] ratings processed rows={total_rows:,}")
 
-    print(f"\nTotal rating bersih: {total_rows:,}")
-    print(f"File disimpan di: {output_path}")
+    print(f"[clean] ratings total_rows={total_rows:,}")
+    print(f"[clean] ratings output={output_path}")
 
 
 
 if __name__ == "__main__":
+    print("[clean] start")
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
     movies_clean = clean_movies()
@@ -94,6 +94,7 @@ if __name__ == "__main__":
     output_path = PROCESSED_DIR / "movies_clean.csv"
     movies_clean.to_csv(output_path, index=False)
 
-    print(f"\nJumlah baris hasil cleaning: {len(movies_clean):,}")
-    print(f"Jumlah movie unik: {movies_clean['movieId'].nunique():,}")
-    print(f"File berhasil disimpan ke: {output_path}")
+    print(f"[clean] movies rows={len(movies_clean):,}")
+    print(f"[clean] movies unique_movie_id={movies_clean['movieId'].nunique():,}")
+    print(f"[clean] movies output={output_path}")
+    print("[clean] done")

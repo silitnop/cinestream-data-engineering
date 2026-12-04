@@ -100,3 +100,28 @@ def test_validate_ratings_rejects_unknown_movie_id():
 
     with pytest.raises(ValueError, match="movieId tidak dikenal"):
         inspect_data.validate_ratings(movies, ratings)
+
+def test_inspect_movies_rejects_non_integer_movie_id(tmp_path, monkeypatch):
+    monkeypatch.setattr(inspect_data, "RAW_DIR", tmp_path)
+    _write_movies(tmp_path, [{"movieId": "abc", "title": "A", "genres": "Comedy"}])
+
+    with pytest.raises(ValueError, match="movieId harus bertipe integer"):
+        inspect_data.inspect_movies()
+
+
+def test_inspect_movies_rejects_empty_title(tmp_path, monkeypatch):
+    monkeypatch.setattr(inspect_data, "RAW_DIR", tmp_path)
+    _write_movies(tmp_path, [{"movieId": 1, "title": "   ", "genres": "Comedy"}])
+
+    with pytest.raises(ValueError, match="title kosong"):
+        inspect_data.inspect_movies()
+
+
+def test_inspect_ratings_rejects_non_integer_timestamp(tmp_path, monkeypatch):
+    monkeypatch.setattr(inspect_data, "RAW_DIR", tmp_path)
+    _write_ratings(tmp_path, [
+        {"userId": 1, "movieId": 1, "rating": 4.0, "timestamp": "bad"},
+    ])
+
+    with pytest.raises(ValueError, match="timestamp harus bertipe integer"):
+        inspect_data.inspect_ratings()
