@@ -136,13 +136,16 @@ def main():
             print("Memvalidasi hasil load...")
 
             cur.execute("SELECT COUNT(*) FROM movies")
-            movie_count = cur.fetchone()[0]
+            row = cur.fetchone()
+            movie_count = row[0] if row else 0
 
             cur.execute("SELECT COUNT(*) FROM movie_genres")
-            genre_count = cur.fetchone()[0]
+            row = cur.fetchone()
+            genre_count = row[0] if row else 0
 
             cur.execute("SELECT COUNT(*) FROM ratings")
-            rating_count = cur.fetchone()[0]
+            row = cur.fetchone()
+            rating_count = row[0] if row else 0
 
             if movie_count != EXPECTED_MOVIES:
                 raise ValueError(
@@ -160,7 +163,8 @@ def main():
                 LEFT JOIN movies m ON m.movie_id = r.movie_id
                 WHERE m.movie_id IS NULL
             """)
-            orphan_ratings = cur.fetchone()[0]
+            row = cur.fetchone()
+            orphan_ratings = row[0] if row else 0
 
             if orphan_ratings != 0:
                 raise ValueError(
@@ -199,7 +203,8 @@ def check_database():
                     (SELECT COUNT(*) FROM staging_movies)
             """)
 
-            movies, genres, ratings, staging = cur.fetchone()
+            row = cur.fetchone()
+            movies, genres, ratings, staging = row if row else (0, 0, 0, 0)
 
     print("\n=== CHECK BERHASIL ===")
     print(f"File movies tersedia : {MOVIES_FILE.is_file()}")

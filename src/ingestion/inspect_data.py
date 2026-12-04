@@ -18,7 +18,7 @@ def inspect_movies() -> pd.DataFrame:
     if missing_columns:
         raise ValueError(f"Kolom movies hilang: {missing_columns}")
 
-    if movies["movieId"].isna().any():
+    if bool(movies["movieId"].isna().any()):
         raise ValueError("movies.csv memiliki movieId kosong")
 
     if movies["movieId"].duplicated().any():
@@ -37,7 +37,7 @@ def inspect_ratings() -> pd.DataFrame:
         usecols=["userId", "movieId", "rating", "timestamp"]
     )
 
-    if ratings[["userId", "movieId", "rating", "timestamp"]].isna().any().any():
+    if ratings[["userId", "movieId", "rating", "timestamp"]].isna().to_numpy().any():
         raise ValueError("ratings.csv memiliki nilai kosong")
 
     if not ratings["rating"].between(0.5, 5.0).all():
@@ -64,9 +64,9 @@ def validate_ratings(
         )
 
     # Pastikan setiap movieId di ratings tersedia di movies
-    movie_ids = set(movies["movieId"])
+    movie_ids = movies["movieId"].tolist()
     unknown_movies = ~ratings["movieId"].isin(movie_ids)
-    unknown_count = int(unknown_movies.sum())
+    unknown_count = int(unknown_movies.to_numpy().sum())
 
     if unknown_count > 0:
         raise ValueError(
