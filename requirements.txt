@@ -1,3 +1,5 @@
-<CodeBlock language="text" editable> 
-    pandas jupyter ipykernel 
-</CodeBlock>
+pandas
+psycopg[binary]
+jupyter
+ipykernel
+python-dotenv

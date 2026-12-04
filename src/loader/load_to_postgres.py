@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 import psycopg
+from dotenv import load_dotenv
 
 
 # ============================================================
@@ -18,6 +19,8 @@ RATINGS_FILE = DATA_DIR / "ratings_clean.csv"
 
 EXPECTED_MOVIES = 87_585
 EXPECTED_RATINGS = 32_000_204
+
+load_dotenv(ROOT / ".env")
 
 DB_CONFIG = {
     "host": os.getenv("PGHOST", "localhost"),
