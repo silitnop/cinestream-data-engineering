@@ -262,7 +262,11 @@ Cinestream/
 * [x] Initial data quality checks performed
 * [x] Python inspection script created
 * [x] PostgreSQL schema and loading process
+<<<<<<< HEAD
 * [ ] Data warehouse modeling
+=======
+* [x] Data warehouse modeling
+>>>>>>> 0d2dcafe5b2e70a04a6ffc9507fec2cfc1959713
 * [ ] Airflow orchestration
 * [ ] Dashboard development
 * [ ] Automated tests and final documentation
