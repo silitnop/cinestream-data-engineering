@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS public.ratings (
     user_id integer NOT NULL,
     movie_id integer NOT NULL,
     rating real NOT NULL,
-    "timestamp" timestamp with time zone NOT NULL
+    "timestamp" timestamp with time zone NOT NULL,
+    CONSTRAINT uq_ratings_user_movie UNIQUE (user_id, movie_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_ratings_movie_id ON public.ratings USING btree (movie_id);

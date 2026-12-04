@@ -64,6 +64,10 @@ def main():
                     staging_movies
             """)
 
+            # Tuning sesi untuk bulk load.
+            cur.execute("SET maintenance_work_mem = '1GB'")
+            cur.execute("SET synchronous_commit = off")
+
             # ------------------------------------------------
             # LOAD STAGING MOVIES
             # ------------------------------------------------
@@ -103,13 +107,16 @@ def main():
             # ------------------------------------------------
             # LOAD RATINGS
             # ------------------------------------------------
+            print("Menonaktifkan index ratings untuk bulk load...")
+            cur.execute("DROP INDEX IF EXISTS public.idx_ratings_movie_id")
+            cur.execute("DROP INDEX IF EXISTS public.idx_ratings_timestamp")
+            cur.execute("DROP INDEX IF EXISTS public.idx_ratings_user_id")
+
             print("Memuat ratings_clean.csv...")
 
-            with RATINGS_FILE.open(
-                "r", encoding="utf-8", newline=""
-            ) as file:
-                reader = csv.reader(file)
-                header = next(reader, None)
+            with RATINGS_FILE.open("rb") as file:
+                header_line = file.readline()
+                header = next(csv.reader([header_line.decode("utf-8-sig")]))
 
                 expected_header = [
                     "userId", "movieId", "rating", "timestamp"
@@ -125,10 +132,22 @@ def main():
                         (user_id, movie_id, rating, timestamp)
                     FROM STDIN WITH (FORMAT CSV)
                 """) as copy:
-                    writer = csv.writer(copy)
+                    while chunk := file.read(1024 * 1024):
+                        copy.write(chunk)
 
-                    for row in reader:
-                        writer.writerow(row)
+            print("Membuat ulang index ratings...")
+            cur.execute("""
+                CREATE INDEX IF NOT EXISTS idx_ratings_movie_id
+                ON public.ratings USING btree (movie_id)
+            """)
+            cur.execute("""
+                CREATE INDEX IF NOT EXISTS idx_ratings_timestamp
+                ON public.ratings USING btree ("timestamp")
+            """)
+            cur.execute("""
+                CREATE INDEX IF NOT EXISTS idx_ratings_user_id
+                ON public.ratings USING btree (user_id)
+            """)
 
             # ------------------------------------------------
             # VALIDATION

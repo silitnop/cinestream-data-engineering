@@ -3,3 +3,4 @@ psycopg[binary]
 jupyter
 ipykernel
 python-dotenv
+pytest

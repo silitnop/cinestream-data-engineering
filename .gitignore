@@ -19,3 +19,7 @@ data/processed/*
 # Keep data directories in Git
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+
+# Local personal checklist (do not push)
+todo.md
+TODO.md

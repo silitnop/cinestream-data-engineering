@@ -71,7 +71,18 @@ Cinestream/
 
 - Python 3.10+ recommended
 - PostgreSQL installed and running locally
-- MovieLens `movies.csv` and `ratings.csv` placed in `data/raw/`
+- MovieLens dataset files downloaded
+
+Download the **MovieLens ml-32m** dataset from GroupLens:
+- https://grouplens.org/datasets/movielens/32m/
+
+Extract the zip, then copy these files into `data/raw/`:
+
+```text
+data/raw/
+  movies.csv
+  ratings.csv
+```
 
 ### 2. Create and activate a virtual environment
 
@@ -108,7 +119,13 @@ Do not commit `.env`.
 
 ### 5. Create the database and schema
 
-Create a PostgreSQL database named `cinestream` (or match `PGDATABASE` in `.env`), then apply the schema:
+Create a PostgreSQL database named `cinestream` (or match `PGDATABASE` in `.env`):
+
+```powershell
+psql -h localhost -p 5432 -U postgres -c "CREATE DATABASE cinestream;"
+```
+
+If the database already exists, skip that command. Then apply the schema:
 
 ```powershell
 psql -h localhost -p 5432 -U postgres -d cinestream -f sql/schema.sql
